@@ -41,7 +41,17 @@ footer{padding:38px 0;color:#8192af;border-top:1px solid var(--line);font-size:1
 <script>
 const data={student:[['01','ابحث بسؤالك','اكتب ما تريد تعلّمه، وصفِّ النتائج بالمدينة والسعر والتقييم.'],['02','اطّلع على الملف','تعرّف على النبذة والتقييم والمواد قبل أن تختار.'],['03','تواصل مباشرة','افتح محادثة أو انتقل إلى واتساب برسالة جاهزة.'],['04','قيّم تجربتك','شارك رأيك بعد الدرس وساعد غيرك على الاختيار.']],teacher:[['01','اعرض مهارتك','قدّم خبرتك للطلاب الباحثين عن مسار يناسبهم.'],['02','أضف موادك','أنشئ منشورًا واضحًا للحصة والسعر وطريقة التقديم.'],['03','استقبل طلابك','تواصل مباشرة مع من وجد في خبرتك ما يحتاجه.'],['04','ابنِ سمعتك','اجمع تقييمات حقيقية تعكس جودة ما تقدمه.']],center:[['01','عرّف بمركزك','أنشئ ملفًا يوضح تخصصك وموقعك ودوراتك.'],['02','أضف دورة','حدّد المواعيد والمقاعد والسعر وطريقة التسجيل.'],['03','أدر حضورك','تابع دوراتك وبياناتها من مكان واحد.'],['04','نم بثقة','كن أقرب إلى المتعلمين الباحثين عن فرصتهم القادمة.']]};
 const steps=document.getElementById('steps');function render(role){steps.innerHTML=data[role].map(x=>`<article class="step"><div class="step-num">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></article>`).join('')}render('student');document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');render(b.dataset.role)}));
-document.getElementById('interestForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('status').textContent='تم تسجيل اهتمامك — سنخبرك عند الإطلاق.';e.target.reset()});
+document.getElementById('interestForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const f=e.target,s=document.getElementById('status'),b=f.querySelector('button');
+b.disabled=true;s.textContent='جارٍ الإرسال...';
+try{
+const r=await fetch('https://formspree.io/f/mrppnzkv',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('name').value,contact:document.getElementById('contact').value,role:document.getElementById('role').value})});
+if(!r.ok)throw 0;
+s.textContent='تم تسجيل اهتمامك — سنخبرك عند الإطلاق.';f.reset();
+}catch{s.textContent='تعذّر الإرسال، حاول مرة أخرى.';}
+b.disabled=false;
+});
 document.querySelector('.menu').addEventListener('click',()=>document.querySelector('.links').classList.toggle('open'));document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.links').classList.remove('open')));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')}),{threshold:.12});document.querySelectorAll('.reveal').forEach(x=>io.observe(x));
 </script>
