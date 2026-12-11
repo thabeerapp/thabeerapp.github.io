@@ -605,7 +605,7 @@ details[open] summary::after{border-color:var(--ruby)}
           <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>على iOS وAndroid</li>
         </ul>
       </div>
-      <form class="form" id="joinForm" novalidate>
+      <form class="form" id="joinForm" action="https://formspree.io/f/mrppnzkv" method="POST" novalidate>
         <label>الاسم<input name="name" required placeholder="اسمك الكريم" autocomplete="name"></label>
         <label>رقم الجوال أو البريد الإلكتروني<input id="contact" name="contact" required placeholder="05xxxxxxxx أو name@example.com" dir="auto"></label>
         <span class="legend" id="roleLabel">أنا</span>
@@ -760,12 +760,24 @@ $('capture').addEventListener('submit',e=>{
   setTimeout(()=>document.querySelector('#joinForm [name=name]').focus({preventScroll:true}),500);
 });
 
-// join form (front-end only; connect it to your backend)
-$('joinForm').addEventListener('submit',e=>{
+// join form -> Formspree
+$('joinForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;let ok=true;
   f.querySelectorAll('input[required]').forEach(i=>{const bad=!i.value.trim();i.style.borderColor=bad?'var(--err)':'';if(bad)ok=false});
   if(!ok)return;
-  f.querySelector('.done').style.display='block';f.querySelector('button').disabled=true;
+  const btn=f.querySelector('button[type="submit"]'),done=f.querySelector('.done');
+  btn.disabled=true;
+  try{
+    const res=await fetch(f.action,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)});
+    if(!res.ok)throw new Error('Request failed');
+    done.textContent='شكرًا لك! سنبلغك فور إطلاق ثبير.';
+    done.style.display='block';
+    f.reset();
+  }catch(_){
+    btn.disabled=false;
+    done.textContent='تعذّر الإرسال حاليًا، يرجى المحاولة مرة أخرى.';
+    done.style.display='block';
+  }
 });
 $('yr').textContent=new Date().getFullYear();
 </script>
