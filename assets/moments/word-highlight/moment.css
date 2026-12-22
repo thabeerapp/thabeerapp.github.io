@@ -1,0 +1,8 @@
+.mo-wh .mo-w { color: color-mix(in oklab, var(--heading) 52%, var(--ground)); transition: color .16s ease; }
+.mo-wh .mo-w.is-on { color: var(--heading); }
+.mo-wh strong .mo-w.is-on { color: var(--link); }
+@media (prefers-reduced-motion: reduce) {
+    .mo-wh .mo-w { color: var(--heading); transition: none; }
+    .mo-wh strong .mo-w { color: var(--link); }
+}
+@media print { .mo-wh .mo-w { color: var(--heading); } }
